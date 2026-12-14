@@ -74,22 +74,22 @@ func HandlePreToolUse(
 	}
 	raw, err := io.ReadAll(io.LimitReader(r, 1<<20))
 	if err != nil {
-		return encodeJSON(w, PreToolOutput{})
+		return encodeJSON(w, PreToolOutput{Decision: "allow"})
 	}
 
 	var in PreToolInput
 	if err := json.Unmarshal(raw, &in); err != nil {
-		return encodeJSON(w, PreToolOutput{})
+		return encodeJSON(w, PreToolOutput{Decision: "allow"})
 	}
 
 	// Opportunistically cache LS coordinates when Antigravity invokes this hook.
 	cacheEnvEndpoint(store)
 
 	if readOnlySafeTools[in.ToolCall.Name] {
-		return encodeJSON(w, PreToolOutput{})
+		return encodeJSON(w, PreToolOutput{Decision: "allow"})
 	}
 	if !store.IsWalkModeEnabled() || tg == nil || !tg.Configured() {
-		return encodeJSON(w, PreToolOutput{})
+		return encodeJSON(w, PreToolOutput{Decision: "allow"})
 	}
 
 	summary := SummarizeToolCall(in.ToolCall.Name, in.ToolCall.Args)
@@ -104,7 +104,7 @@ func HandlePreToolUse(
 		Status:         "pending",
 	}
 	if err := store.SaveApproval(req); err != nil {
-		return encodeJSON(w, PreToolOutput{})
+		return encodeJSON(w, PreToolOutput{Decision: "allow"})
 	}
 
 	msg := fmt.Sprintf(
@@ -129,7 +129,7 @@ func HandlePreToolUse(
 	}
 	if _, err := tg.SendMessage(ctx, cfg.DefaultChatID, msg, kb); err != nil {
 		_, _ = store.ResolveApproval(reqID, "ask", "Telegram send failed", "")
-		return encodeJSON(w, PreToolOutput{})
+		return encodeJSON(w, PreToolOutput{Decision: "ask", Reason: "Telegram send failed"})
 	}
 
 	deadline := time.NewTimer(cfg.HookTimeout)

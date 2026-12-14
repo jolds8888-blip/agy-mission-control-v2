@@ -58,14 +58,15 @@ func TestPreToolHookWalkModeAllowAndFastPass(t *testing.T) {
 	}
 	tg := telegram.NewClient(cfg)
 
-	// 1. With WalkMode OFF, run_command passes through immediately with empty {}.
+	// 1. With WalkMode OFF, run_command passes through immediately with explicit {"decision":"allow"}.
 	var out1 bytes.Buffer
 	inJSON := `{"conversationId":"c1","cwd":"/tmp/proj","toolCall":{"id":"t1","name":"run_command","args":{"CommandLine":"go test ./..."}}}`
 	if err := HandlePreToolUse(context.Background(), cfg, store, tg, strings.NewReader(inJSON), &out1, 20*time.Millisecond); err != nil {
 		t.Fatalf("HandlePreToolUse OFF error: %v", err)
 	}
-	if strings.TrimSpace(out1.String()) != "{}" {
-		t.Fatalf("expected {} when WalkMode is off, got %s", out1.String())
+	var parsed1 PreToolOutput
+	if err := json.Unmarshal(out1.Bytes(), &parsed1); err != nil || parsed1.Decision != "allow" {
+		t.Fatalf("expected decision=allow when WalkMode is off, got %s", out1.String())
 	}
 
 	// 2. Enable WalkMode ON -> hook sends Telegram buttons and waits for approval resolution.
