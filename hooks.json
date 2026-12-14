@@ -1,0 +1,23 @@
+{
+  "walk-away-approvals": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./bin/agy-mc --hook-pretool --data_dir \"$PLUGIN_DATA\"",
+            "timeout": 260
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./bin/agy-mc --hook-stop --data_dir \"$PLUGIN_DATA\"",
+        "timeout": 30
+      }
+    ]
+  }
+}

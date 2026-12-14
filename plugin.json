@@ -1,0 +1,14 @@
+{
+  "name": "agy-mission-control-v2",
+  "version": "2.0.0",
+  "description": "Multimodal Antigravity 2.0 Director: Voice-to-Task Telegram Orchestrator, Walk-Away PreToolUse/Stop Hook Approvals, Parallel agy Worker Pool, and MCP App Side-Pane UI.",
+  "author": {
+    "name": "John",
+    "url": "https://github.com/jolds8888-blip"
+  },
+  "homepage": "https://github.com/jolds8888-blip/agy-mission-control-v2",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jolds8888-blip/agy-mission-control-v2"
+  }
+}

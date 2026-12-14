@@ -1,0 +1,6 @@
+bin/
+ui/node_modules/
+.env
+*.env
+*.log
+coverage.out
